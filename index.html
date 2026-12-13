@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <title>Qwixx Scoreboard</title>
 
@@ -19,11 +19,15 @@
     --blue:#168bff;
 }
 
-* { box-sizing:border-box; }
+* {
+    box-sizing:border-box;
+    touch-action:manipulation;
+}
 
 html {
     min-height:100%;
     background:#101827;
+    touch-action:manipulation;
 }
 
 body {
@@ -35,6 +39,7 @@ body {
     background-attachment:fixed;
     color:var(--text);
     font:15px/1.45 system-ui,Arial,sans-serif;
+    touch-action:pan-y pinch-zoom;
 }
 
 main {
@@ -66,6 +71,8 @@ button {
     background:#3e78bd;
     color:white;
     font-weight:750;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
 }
 
 button:disabled { opacity:.4; cursor:not-allowed; }
@@ -194,21 +201,12 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 }
 
 /* FULL ROW COLORS */
-.score-row.red {
-    background: #A84F55;
-}
 
-.score-row.yellow {
-    background: #B49A48;
-}
+.score-row.red { background:#A84F55; }
+.score-row.yellow { background:#B49A48; }
+.score-row.green { background:#4F8A70; }
+.score-row.blue { background:#527DA8; }
 
-.score-row.green {
-    background: #4F8A70;
-}
-
-.score-row.blue {
-    background: #527DA8;
-}
 .cell {
     height:43px;
     border:1px solid rgba(255,255,255,.48);
@@ -605,7 +603,6 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 
 </section>
 
-
 <section class="panel">
 
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
@@ -714,8 +711,6 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 
 </main>
 
-
-
 <script>
 const colors = ["red","yellow","green","blue"];
 
@@ -777,6 +772,7 @@ function lastIndex(c) {
 /* LEGAL MARKING */
 
 function canMark(c,i) {
+    if (game.over) return false;
     if (game.locked[c]) return false;
     if (game.marks[c].includes(i)) return false;
     if (i <= lastIndex(c)) return false;
@@ -867,9 +863,11 @@ function sums() {
     return result;
 }
 
-/* IDENTIFY WHICH DICE COMBINATIONS PRODUCE A NUMBER */
+/* IDENTIFY LEGAL DICE COMBINATIONS FOR A NUMBER */
 
 function potentialColors(c,i) {
+    if (!canMark(c,i)) return [];
+
     const s = sums();
     if (!s) return [];
 
@@ -939,6 +937,12 @@ function setPenalties(n) {
     if (game.over) return;
 
     game.penalties = Math.max(0,Math.min(4,n));
+
+    if (game.penalties >= 4) {
+        endGame("A player has received four penalties.");
+        return;
+    }
+
     render();
     say("Penalties updated.");
 }
