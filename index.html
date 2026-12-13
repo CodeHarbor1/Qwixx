@@ -1135,15 +1135,12 @@ function drawPenalties() {
         const active = i < game.penalties;
 
         return `
-            <button
-                type="button"
+            <div
                 class="penalty ${active ? "on" : ""}"
-                style="padding:0"
-                onclick="setPenalties(${active ? i : i + 1})"
-                ${game.over ? "disabled" : ""}
+                aria-label="${active ? "Penalty" : "Empty penalty"}"
             >
                 ${active ? "×" : ""}
-            </button>
+            </div>
         `;
     }).join("");
 
