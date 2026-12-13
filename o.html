@@ -1,0 +1,1145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Qwixx Scoreboard</title>
+
+<style>
+:root {
+    --panel:#1c293b;
+    --line:#3b4b60;
+    --text:#f4f7fb;
+    --muted:#aab7c8;
+    --red:#ff303b;
+    --yellow:#ffe02e;
+    --green:#00e676;
+    --blue:#168bff;
+}
+
+* { box-sizing:border-box; }
+
+html {
+    min-height:100%;
+    background:#101827;
+}
+
+body {
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    width:100%;
+    background:linear-gradient(145deg,#101827,#1a2a40);
+    background-attachment:fixed;
+    color:var(--text);
+    font:15px/1.45 system-ui,Arial,sans-serif;
+}
+
+main {
+    width:100%;
+    max-width:900px;
+    min-height:100vh;
+    min-height:100dvh;
+    margin:auto;
+    padding:22px 14px calc(45px + env(safe-area-inset-bottom));
+}
+
+h1 { margin:0; font-size:34px; }
+.muted { color:var(--muted); }
+
+.panel {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+    margin:14px 0;
+}
+
+button {
+    font:inherit;
+    cursor:pointer;
+    border:0;
+    border-radius:10px;
+    padding:11px 17px;
+    background:#3e78bd;
+    color:white;
+    font-weight:750;
+}
+
+button:disabled { opacity:.4; cursor:not-allowed; }
+.secondary { background:#3b4a60; }
+.danger { background:#a94343; }
+
+/* DICE */
+
+.dice {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin:14px 0 8px;
+}
+
+.die {
+    width:55px;
+    height:55px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:#f6f7fa;
+    color:#142033;
+    font-size:29px;
+    font-weight:850;
+    box-shadow:inset 0 -4px #d2d8e2;
+    padding:0;
+    transition:opacity .15s,transform .15s;
+}
+
+.die.red { background:var(--red); color:white; }
+.die.yellow { background:var(--yellow); color:#30260b; }
+.die.green { background:var(--green); color:#07351d; }
+.die.blue { background:var(--blue); color:white; }
+
+.die.removed {
+    opacity:.25;
+    transform:scale(.9);
+    box-shadow:none;
+    outline:2px dashed #aab7c8;
+    filter:grayscale(1);
+}
+
+.dice-help {
+    font-size:12px;
+    color:var(--muted);
+}
+
+#rollInfo {
+    margin-top:10px;
+    color:var(--muted);
+    min-height:24px;
+}
+
+/* POSSIBLE ROLL SELECTIONS */
+
+.combos {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-top:12px;
+}
+
+.combo {
+    background:#111d2d;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:9px 11px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    text-transform:uppercase;
+}
+
+.combo strong { font-size:18px; }
+
+.combo.available {
+    border-color:#91bcff;
+    background:#263b56;
+}
+
+/* WHITE + WHITE */
+
+.combo.white-combo {
+    grid-column:1/-1;
+    justify-content:center;
+    gap:24px;
+    text-align:center;
+    color:white;
+    font-weight:950;
+    font-size:18px;
+    border:2px solid #75adff;
+    background:#1769e0;
+    box-shadow:0 0 10px rgba(23,105,224,.3);
+}
+
+.combo.white-combo strong {
+    font-size:24px;
+    color:white;
+}
+
+.combo:not(.white-combo) strong {
+    white-space:nowrap;
+}
+
+/* SCORE SHEET */
+
+.score-wrap {
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+.score-row {
+    display:grid;
+    grid-template-columns:repeat(10,minmax(34px,1fr)) 8px minmax(42px,1.15fr) 8px 43px;
+    gap:5px;
+    min-width:570px;
+    margin:8px 0 2px;
+    padding:7px;
+    border-radius:11px;
+    align-items:center;
+    box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,.22),
+        0 2px 8px rgba(0,0,0,.22);
+}
+
+/* FULL ROW COLORS */
+.score-row.red {
+    background: #A84F55;
+}
+
+.score-row.yellow {
+    background: #B49A48;
+}
+
+.score-row.green {
+    background: #4F8A70;
+}
+
+.score-row.blue {
+    background: #527DA8;
+}
+.cell {
+    height:43px;
+    border:1px solid rgba(255,255,255,.48);
+    border-radius:8px;
+    background:rgba(12,25,42,.35);
+    color:white;
+    padding:0;
+    font-weight:850;
+    text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+
+/* INDIVIDUAL COMBINATION COLORS */
+
+.cell.potential-white {
+    background:white;
+    color:#172235;
+    border:2px solid white;
+    outline:2px solid white;
+    outline-offset:1px;
+    text-shadow:none;
+}
+
+.cell.potential-red {
+    background:#ff303b;
+    color:white;
+    border:2px solid #ff858b;
+    outline:2px solid #ff303b;
+    outline-offset:1px;
+}
+
+.cell.potential-yellow {
+    background:#ffe02e;
+    color:#30260b;
+    border:2px solid #fff18a;
+    outline:2px solid #ffe02e;
+    outline-offset:1px;
+    text-shadow:none;
+}
+
+.cell.potential-green {
+    background:#00e676;
+    color:#07351d;
+    border:2px solid #75ffb5;
+    outline:2px solid #00e676;
+    outline-offset:1px;
+    text-shadow:none;
+}
+
+.cell.potential-blue {
+    background:#168bff;
+    color:white;
+    border:2px solid #75bdff;
+    outline:2px solid #168bff;
+    outline-offset:1px;
+}
+
+/* MULTIPLE COMBINATIONS: SPLIT COLORS */
+
+.cell.potential-white.potential-red {
+    background:linear-gradient(135deg,white 0 50%,#ff303b 50% 100%);
+    color:#172235;
+}
+
+.cell.potential-white.potential-yellow {
+    background:linear-gradient(135deg,white 0 50%,#ffe02e 50% 100%);
+    color:#172235;
+}
+
+.cell.potential-white.potential-green {
+    background:linear-gradient(135deg,white 0 50%,#00e676 50% 100%);
+    color:#172235;
+}
+
+.cell.potential-white.potential-blue {
+    background:linear-gradient(135deg,white 0 50%,#168bff 50% 100%);
+    color:#172235;
+}
+
+.cell.potential-red.potential-yellow {
+    background:linear-gradient(135deg,#ff303b 0 50%,#ffe02e 50% 100%);
+    color:white;
+}
+
+.cell.potential-red.potential-green {
+    background:linear-gradient(135deg,#ff303b 0 50%,#00e676 50% 100%);
+    color:white;
+}
+
+.cell.potential-red.potential-blue {
+    background:linear-gradient(135deg,#ff303b 0 50%,#168bff 50% 100%);
+    color:white;
+}
+
+.cell.potential-yellow.potential-green {
+    background:linear-gradient(135deg,#ffe02e 0 50%,#00e676 50% 100%);
+    color:#172235;
+}
+
+.cell.potential-yellow.potential-blue {
+    background:linear-gradient(135deg,#ffe02e 0 50%,#168bff 50% 100%);
+    color:#172235;
+}
+
+.cell.potential-green.potential-blue {
+    background:linear-gradient(135deg,#00e676 0 50%,#168bff 50% 100%);
+    color:#172235;
+}
+
+/* THREE OR MORE COLORS */
+
+.cell.potential-white.potential-red.potential-yellow,
+.cell.potential-white.potential-red.potential-green,
+.cell.potential-white.potential-red.potential-blue,
+.cell.potential-white.potential-yellow.potential-green,
+.cell.potential-white.potential-yellow.potential-blue,
+.cell.potential-white.potential-green.potential-blue,
+.cell.potential-red.potential-yellow.potential-green,
+.cell.potential-red.potential-yellow.potential-blue,
+.cell.potential-red.potential-green.potential-blue,
+.cell.potential-yellow.potential-green.potential-blue {
+    background:conic-gradient(
+        white 0deg 90deg,
+        #ff303b 90deg 180deg,
+        #ffe02e 180deg 270deg,
+        #00e676 270deg 360deg
+    );
+    color:#172235;
+}
+
+.cell.marked {
+    background:#edf1f6;
+    color:#172235;
+    border-color:white;
+    cursor:pointer;
+    text-shadow:none;
+}
+
+.cell.marked:hover {
+    background:#f7caca;
+    border-color:#ff8d8d;
+}
+
+.cell.marked:after {
+    content:"×";
+    font-size:27px;
+}
+
+.cell:disabled {
+    cursor:default;
+    opacity:1;
+}
+
+/* FINAL NUMBER */
+
+.final-cell {
+    border:2px solid #f3d58a;
+    background:#3a3426;
+    color:#ffe29a;
+}
+
+.final-cell.marked {
+    background:#edf1f6;
+    color:#172235;
+    border-color:white;
+    cursor:pointer;
+}
+
+.final-cell.marked:hover {
+    background:#f7caca;
+}
+
+.lock-gap {
+    border-left:2px dashed rgba(255,255,255,.75);
+    margin:3px 1px;
+}
+
+/* EXTRA LOCK BOX */
+
+.lock-box {
+    height:43px;
+    width:100%;
+    display:grid;
+    place-items:center;
+    border:2px solid #e7c66c;
+    border-radius:8px;
+    background:#3a3426;
+    color:#ffe29a;
+    font-size:24px;
+    font-weight:950;
+    padding:0;
+}
+
+.lock-box.locked {
+    background:#f3d77f;
+    color:#30260b;
+    border-color:#fff0b4;
+    box-shadow:0 0 9px rgba(255,220,120,.35);
+}
+
+.lock-box:disabled {
+    opacity:1;
+    cursor:default;
+}
+
+.lock-caption {
+    color:white;
+    font-size:10px;
+    text-align:center;
+    margin-top:3px;
+    line-height:1.1;
+    font-weight:800;
+    text-shadow:0 1px 2px #000;
+}
+
+.final-wrap {
+    display:flex;
+    flex-direction:column;
+}
+
+.row-meta {
+    font-size:12px;
+    color:var(--muted);
+    text-align:right;
+    margin:2px 2px 9px;
+}
+
+/* STATS */
+
+.stats {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.stat {
+    flex:1;
+    min-width:115px;
+    background:#111d2d;
+    border:1px solid var(--line);
+    border-radius:11px;
+    padding:10px;
+}
+
+.stat span {
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.stat b { font-size:23px; }
+
+/* PENALTIES */
+
+.penalties {
+    display:flex;
+    gap:7px;
+    margin-top:8px;
+}
+
+.penalty {
+    width:31px;
+    height:31px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    display:grid;
+    place-items:center;
+}
+
+.penalty.on {
+    background:#edf1f6;
+    color:#172235;
+}
+
+#message {
+    min-height:24px;
+    color:#f4d98a;
+    font-weight:650;
+    margin-top:10px;
+}
+
+/* MOBILE */
+
+@media(max-width:540px) {
+    html, body {
+        width:100%;
+    }
+
+    body {
+        background:linear-gradient(145deg,#101827 0%,#1a2a40 100%);
+    }
+
+    main {
+        width:100%;
+        max-width:none;
+        min-height:100vh;
+        min-height:100dvh;
+        padding:16px 9px calc(30px + env(safe-area-inset-bottom));
+    }
+
+    .panel {
+        padding:12px;
+        margin:11px 0;
+    }
+
+    h1 { font-size:29px; }
+
+    .die {
+        width:47px;
+        height:47px;
+    }
+
+    .score-row {
+        grid-template-columns:repeat(10,34px) 7px 42px 7px 43px;
+        min-width:520px;
+        padding:6px;
+        gap:4px;
+    }
+
+    .cell, .lock-box {
+        height:40px;
+    }
+
+    .combos { gap:6px; }
+
+    .combo {
+        padding:8px;
+        font-size:13px;
+    }
+
+    .combo strong { font-size:16px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>Qwixx Scoreboard</h1>
+<p class="muted">
+    Roll the dice for reference, then click any legal number on your score sheet.
+</p>
+
+<section class="panel">
+
+    <div class="stats">
+        <div class="stat">
+            <span>Total score</span>
+            <b id="total">0</b>
+        </div>
+        <div class="stat">
+            <span>Rows locked</span>
+            <b id="lockedCount">0 / 2</b>
+        </div>
+        <div class="stat">
+            <span>Penalties</span>
+            <b id="penaltyCount">0 / 4</b>
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button id="rollBtn">Roll Dice</button>
+        <button id="resetBtn" class="danger">New Game</button>
+        <button id="restoreDiceBtn" class="secondary">Restore All Dice</button>
+    </div>
+
+    <div class="dice" id="dice"></div>
+
+    <div class="dice-help" id="diceHelp">
+        Click dice to remove them before rolling.
+    </div>
+
+    <div id="rollInfo">Choose your dice, then press Roll Dice.</div>
+    <div class="combos" id="combos"></div>
+    <div id="message"></div>
+
+</section>
+
+<section class="panel">
+
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+        <strong>Your score sheet</strong>
+        <span class="muted" id="sheetHint">Click any legal number to mark it.</span>
+    </div>
+
+    <div class="score-wrap">
+        <div id="scoreSheet" style="margin-top:12px"></div>
+    </div>
+
+    <p class="muted" style="font-size:12px;margin:10px 0 0">
+        Red/yellow count upward from 2 to 12. Green/blue count downward
+        from 12 to 2. The final number requires at least five earlier crosses.
+        Locking a row also crosses the extra lock box, which counts as one point-scoring cross.
+    </p>
+
+</section>
+
+
+        <p><b>Penalties:</b> −5 points each.</p>
+        <p class="muted" style="font-size:12px">
+            Total score = points from all four rows − penalty points.
+        </p>
+    </details>
+</section>
+
+<section class="panel">
+    <details>
+        <summary>Scoring reference</summary>
+
+        <p class="muted" style="font-size:13px">
+            The lock box counts as an additional cross.
+        </p>
+
+        <div class="score-wrap">
+            <table style="width:100%;border-collapse:collapse;text-align:center;min-width:420px">
+                <thead>
+                    <tr style="color:var(--muted)">
+                        <th style="padding:8px;border-bottom:1px solid var(--line)">Crosses</th>
+                        <th>1</th><th>2</th><th>3</th><th>4</th>
+                        <th>5</th><th>6</th><th>7</th><th>8</th>
+                        <th>9</th><th>10</th><th>11</th><th>12</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th style="padding:8px;border-bottom:1px solid var(--line)">Points</th>
+                        <td>1</td><td>3</td><td>6</td><td>10</td>
+                        <td>15</td><td>21</td><td>28</td><td>36</td>
+                        <td>45</td><td>55</td><td>66</td><td>78</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+<section class="panel">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong>Penalties</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="addPenalty" class="secondary">Add penalty</button>
+            <button id="removePenalty" class="secondary">Remove penalty</button>
+        </div>
+    </div>
+
+    <div class="penalties" id="penalties"></div>
+
+    <p class="muted" style="font-size:12px;margin-bottom:0">
+        Penalties are manual. Each penalty is −5 points.
+    </p>
+
+</section>
+
+</main>
+
+<script>
+const colors = ["red","yellow","green","blue"];
+
+const nums = {
+    red: [2,3,4,5,6,7,8,9,10,11,12],
+    yellow: [2,3,4,5,6,7,8,9,10,11,12],
+    green: [12,11,10,9,8,7,6,5,4,3,2],
+    blue: [12,11,10,9,8,7,6,5,4,3,2]
+};
+
+const game = {
+    marks: {
+        red: [],
+        yellow: [],
+        green: [],
+        blue: []
+    },
+    locked: {
+        red: false,
+        yellow: false,
+        green: false,
+        blue: false
+    },
+    penalties: 0,
+    roll: null,
+    activeDice: [true,true,true,true,true,true],
+    over: false
+};
+
+const $ = id => document.getElementById(id);
+
+/* SCORING */
+
+function rowCrosses(c) {
+    return game.marks[c].length + (game.locked[c] ? 1 : 0);
+}
+
+function rowPoints(n) {
+    return n * (n + 1) / 2;
+}
+
+function score() {
+    return colors.reduce(
+        (s,c) => s + rowPoints(rowCrosses(c)),
+        0
+    ) - game.penalties * 5;
+}
+
+function lockedRows() {
+    return colors.filter(c => game.locked[c]).length;
+}
+
+function lastIndex(c) {
+    return game.marks[c].length
+        ? Math.max(...game.marks[c])
+        : -1;
+}
+
+/* LEGAL MARKING */
+
+function canMark(c,i) {
+    if (game.locked[c]) return false;
+    if (game.marks[c].includes(i)) return false;
+    if (i <= lastIndex(c)) return false;
+
+    if (i === 10 && game.marks[c].length < 5) return false;
+
+    return true;
+}
+
+/* DICE */
+
+function roll() {
+    if (game.over) return;
+
+    if (!game.activeDice.some(Boolean)) {
+        say("Select at least one die before rolling.");
+        return;
+    }
+
+    game.roll = Array(6).fill(null);
+
+    game.activeDice.forEach((active,index) => {
+        if (active) {
+            game.roll[index] = 1 + Math.floor(Math.random() * 6);
+        }
+    });
+
+    render();
+    say("Dice rolled.");
+}
+
+function toggleDie(index) {
+    if (game.over) return;
+
+    game.activeDice[index] = !game.activeDice[index];
+
+    render();
+
+    say(game.activeDice[index]
+        ? "Die restored."
+        : "Die removed.");
+}
+
+function restoreDice() {
+    if (game.over) return;
+
+    game.activeDice = [true,true,true,true,true,true];
+
+    render();
+    say("All dice restored.");
+}
+
+/* COMBINATIONS */
+
+function sums() {
+    if (!game.roll) return null;
+
+    const active = game.activeDice;
+
+    const result = {
+        white: null,
+        red: [],
+        yellow: [],
+        green: [],
+        blue: []
+    };
+
+    if (active[0] && active[1]) {
+        result.white = game.roll[0] + game.roll[1];
+    }
+
+    colors.forEach((c,index) => {
+        const dieIndex = index + 2;
+
+        if (!active[dieIndex]) return;
+
+        if (active[0]) {
+            result[c].push(game.roll[0] + game.roll[dieIndex]);
+        }
+
+        if (active[1]) {
+            result[c].push(game.roll[1] + game.roll[dieIndex]);
+        }
+
+        result[c] = [...new Set(result[c])];
+    });
+
+    return result;
+}
+
+/* IDENTIFY WHICH DICE COMBINATIONS PRODUCE A NUMBER */
+
+function potentialColors(c,i) {
+    const s = sums();
+    if (!s) return [];
+
+    const value = nums[c][i];
+    const result = [];
+
+    if (s.white === value) {
+        result.push("white");
+    }
+
+    if (s[c].includes(value)) {
+        result.push(c);
+    }
+
+    return result;
+}
+
+/* MARK / UNMARK */
+
+function mark(c,i) {
+    if (game.over) return;
+
+    const existing = game.marks[c].indexOf(i);
+
+    if (existing !== -1) {
+        game.marks[c].splice(existing,1);
+
+        if (i === 10) {
+            game.locked[c] = false;
+        }
+
+        say("Unmarked " + nums[c][i] + " in the " + c + " row.");
+        render();
+        return;
+    }
+
+    if (!canMark(c,i)) return;
+
+    game.marks[c].push(i);
+
+    if (i === 10) {
+        game.locked[c] = true;
+    }
+
+    say("Marked " + nums[c][i] + " in the " + c + " row.");
+
+    if (lockedRows() >= 2) {
+        endGame("Two rows have been locked.");
+        return;
+    }
+
+    render();
+}
+
+/* END GAME */
+
+function endGame(reason) {
+    game.over = true;
+    game.roll = null;
+    render();
+    say("Game over. " + reason + " Final score: " + score() + ".");
+}
+
+/* PENALTIES */
+
+function setPenalties(n) {
+    if (game.over) return;
+
+    game.penalties = Math.max(0,Math.min(4,n));
+    render();
+    say("Penalties updated.");
+}
+
+function say(message) {
+    $("message").textContent = message;
+}
+
+/* DRAW DICE */
+
+function drawDice() {
+    const names = ["White 1","White 2","Red","Yellow","Green","Blue"];
+
+    $("dice").innerHTML = game.activeDice.map((active,index) => {
+        const color = index < 2 ? "" : colors[index - 2];
+
+        const value = game.roll
+            ? (active ? game.roll[index] : "–")
+            : "⚄";
+
+        return `
+            <button
+                type="button"
+                class="die ${color} ${active ? "" : "removed"}"
+                onclick="toggleDie(${index})"
+                title="${active ? "Remove" : "Restore"} ${names[index]}"
+                aria-label="${active ? "Remove" : "Restore"} ${names[index]}"
+                ${game.over ? "disabled" : ""}
+            >
+                ${value}
+            </button>
+        `;
+    }).join("");
+
+    $("restoreDiceBtn").disabled =
+        game.over || game.activeDice.every(Boolean);
+
+    $("rollBtn").disabled =
+        game.over || !game.activeDice.some(Boolean);
+}
+
+/* DRAW POSSIBLE ROLL SELECTIONS */
+
+function drawCombos() {
+    if (!game.roll) {
+        $("combos").innerHTML = "";
+        $("rollInfo").textContent = game.over
+            ? "Game finished."
+            : "Choose which dice to use, then press Roll Dice.";
+        return;
+    }
+
+    const s = sums();
+
+    let html = `
+        <div class="combo white-combo">
+            <span>WHITE + WHITE</span>
+            <strong>${s.white === null ? "—" : s.white}</strong>
+        </div>
+    `;
+
+    html += colors.map(c => `
+        <div class="combo ${s[c].length ? "available" : ""}">
+            <span>WHITE + ${c.toUpperCase()}</span>
+            <strong>${s[c].length ? s[c].join(" OR ") : "—"}</strong>
+        </div>
+    `).join("");
+
+    $("combos").innerHTML = html;
+
+    $("rollInfo").textContent =
+        game.activeDice.filter(Boolean).length +
+        " of 6 dice active.";
+}
+
+/* DRAW SCORE SHEET */
+
+function drawSheet() {
+    $("scoreSheet").innerHTML = colors.map(c => {
+
+        const regular = nums[c].slice(0,10).map((n,i) => {
+            const marked = game.marks[c].includes(i);
+            const available = !game.over && canMark(c,i);
+            const possibleColors = potentialColors(c,i);
+
+            let classes = "cell";
+
+            if (marked) {
+                classes += " marked";
+            } else {
+                possibleColors.forEach(color => {
+                    classes += " potential-" + color;
+                });
+            }
+
+            return `
+                <button
+                    class="${classes}"
+                    ${!marked && !available ? "disabled" : ""}
+                    onclick="mark('${c}',${i})"
+                    aria-label="${c} ${n}"
+                >
+                    ${marked ? "" : n}
+                </button>
+            `;
+        }).join("");
+
+        const finalIndex = 10;
+        const finalNumber = nums[c][finalIndex];
+        const finalMarked = game.marks[c].includes(finalIndex);
+        const finalAvailable = !game.over && canMark(c,finalIndex);
+        const finalColors = potentialColors(c,finalIndex);
+
+        let finalClasses = "cell final-cell";
+
+        if (finalMarked) {
+            finalClasses += " marked";
+        } else {
+            finalColors.forEach(color => {
+                finalClasses += " potential-" + color;
+            });
+        }
+
+        const finalCell = `
+            <div class="final-wrap">
+                <button
+                    class="${finalClasses}"
+                    ${!finalMarked && !finalAvailable ? "disabled" : ""}
+                    onclick="mark('${c}',${finalIndex})"
+                    aria-label="${c} ${finalNumber}"
+                >
+                    ${finalMarked ? "" : finalNumber}
+                </button>
+                <div class="lock-caption">FINAL</div>
+            </div>
+        `;
+
+        const lockBox = `
+            <div class="final-wrap">
+                <button
+                    class="lock-box ${game.locked[c] ? "locked" : ""}"
+                    disabled
+                    aria-label="${game.locked[c] ? "Row locked. Extra scoring cross." : "Row not locked"}"
+                >
+                    ${game.locked[c] ? "×" : ""}
+                </button>
+                <div class="lock-caption">LOCK</div>
+            </div>
+        `;
+
+        return `
+            <div class="score-row ${c}">
+                ${regular}
+                <div class="lock-gap"></div>
+                ${finalCell}
+                <div class="lock-gap"></div>
+                ${lockBox}
+            </div>
+
+            <div class="row-meta">
+                ${game.marks[c].length} numbered crosses
+                ${game.locked[c] ? "+ 1 lock box" : ""}
+                · ${rowCrosses(c)} total crosses
+                · ${rowPoints(rowCrosses(c))} points
+                ${game.locked[c] ? " · LOCKED" : ""}
+            </div>
+        `;
+    }).join("");
+}
+
+/* DRAW PENALTIES */
+
+function drawPenalties() {
+    $("penalties").innerHTML = Array.from({length:4},(_,i) => {
+        const active = i < game.penalties;
+
+        return `
+            <button
+                type="button"
+                class="penalty ${active ? "on" : ""}"
+                style="padding:0"
+                onclick="setPenalties(${active ? i : i + 1})"
+                ${game.over ? "disabled" : ""}
+            >
+                ${active ? "×" : ""}
+            </button>
+        `;
+    }).join("");
+
+    $("addPenalty").disabled = game.penalties >= 4 || game.over;
+    $("removePenalty").disabled = game.penalties <= 0 || game.over;
+}
+
+/* MAIN RENDER */
+
+function render() {
+    $("total").textContent = score();
+    $("lockedCount").textContent = lockedRows() + " / 2";
+    $("penaltyCount").textContent = game.penalties + " / 4";
+
+    $("rollBtn").textContent = game.roll ? "Next Roll" : "Roll Dice";
+
+    $("diceHelp").textContent = game.roll
+        ? "Click a die to remove it from combinations or restore it."
+        : "Click dice to remove them before rolling. Removed dice will not be rolled.";
+
+    drawDice();
+    drawCombos();
+    drawSheet();
+    drawPenalties();
+
+    $("sheetHint").textContent = game.roll
+        ? "White = WHITE + WHITE; colored = matching WHITE + color combination."
+        : "Click any legal number to mark it.";
+}
+
+/* RESET */
+
+function reset() {
+    if (!confirm("Start a new game and clear the score sheet?")) return;
+
+    game.marks = {
+        red: [],
+        yellow: [],
+        green: [],
+        blue: []
+    };
+
+    game.locked = {
+        red: false,
+        yellow: false,
+        green: false,
+        blue: false
+    };
+
+    game.penalties = 0;
+    game.roll = null;
+    game.activeDice = [true,true,true,true,true,true];
+    game.over = false;
+
+    say("New game started.");
+    render();
+}
+
+/* EVENTS */
+
+$("rollBtn").onclick = roll;
+$("resetBtn").onclick = reset;
+$("restoreDiceBtn").onclick = restoreDice;
+
+$("addPenalty").onclick = () => setPenalties(game.penalties + 1);
+$("removePenalty").onclick = () => setPenalties(game.penalties - 1);
+
+render();
+
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
 <title>Qwixx Scoreboard</title>
 
 <style>
@@ -20,17 +21,29 @@
 
 * { box-sizing:border-box; }
 
+html {
+    min-height:100%;
+    background:#101827;
+}
+
 body {
     margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    width:100%;
     background:linear-gradient(145deg,#101827,#1a2a40);
+    background-attachment:fixed;
     color:var(--text);
     font:15px/1.45 system-ui,Arial,sans-serif;
 }
 
 main {
+    width:100%;
     max-width:900px;
+    min-height:100vh;
+    min-height:100dvh;
     margin:auto;
-    padding:22px 14px 45px;
+    padding:22px 14px calc(45px + env(safe-area-inset-bottom));
 }
 
 h1 { margin:0; font-size:34px; }
@@ -161,56 +174,50 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 
 /* SCORE SHEET */
 
-.score-wrap { overflow-x:auto; }
+.score-wrap {
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
 
 .score-row {
     display:grid;
-    grid-template-columns:80px repeat(10,minmax(34px,1fr)) 8px minmax(42px,1.15fr) 8px 43px;
+    grid-template-columns:repeat(10,minmax(34px,1fr)) 8px minmax(42px,1.15fr) 8px 43px;
     gap:5px;
-    min-width:650px;
+    min-width:570px;
     margin:8px 0 2px;
+    padding:7px;
+    border-radius:11px;
+    align-items:center;
+    box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,.22),
+        0 2px 8px rgba(0,0,0,.22);
 }
 
-.row-label {
-    display:grid;
-    place-items:center;
-    border-radius:8px;
-    font-weight:950;
-    color:white;
-    text-shadow:0 1px 3px #000;
-    letter-spacing:.5px;
-    box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),
-               0 2px 8px rgba(0,0,0,.25);
+/* FULL ROW COLORS */
+.score-row.red {
+    background: #A84F55;
 }
 
-.row-label.red {
-    background:linear-gradient(135deg,#ff6670,#e60019);
+.score-row.yellow {
+    background: #B49A48;
 }
 
-.row-label.blue {
-    background:linear-gradient(135deg,#53baff,#0059e8);
+.score-row.green {
+    background: #4F8A70;
 }
 
-.row-label.green {
-    background:linear-gradient(135deg,#62ff9b,#00a94f);
-    color:#06371c;
-    text-shadow:none;
+.score-row.blue {
+    background: #527DA8;
 }
-
-.row-label.yellow {
-    background:linear-gradient(135deg,#fff36a,#ffb900);
-    color:#3c2b00;
-    text-shadow:none;
-}
-
 .cell {
     height:43px;
-    border:1px solid var(--line);
+    border:1px solid rgba(255,255,255,.48);
     border-radius:8px;
-    background:#111d2d;
-    color:var(--text);
+    background:rgba(12,25,42,.35);
+    color:white;
     padding:0;
-    font-weight:800;
+    font-weight:850;
+    text-shadow:0 1px 2px rgba(0,0,0,.35);
 }
 
 /* INDIVIDUAL COMBINATION COLORS */
@@ -221,6 +228,7 @@ button:disabled { opacity:.4; cursor:not-allowed; }
     border:2px solid white;
     outline:2px solid white;
     outline-offset:1px;
+    text-shadow:none;
 }
 
 .cell.potential-red {
@@ -237,6 +245,7 @@ button:disabled { opacity:.4; cursor:not-allowed; }
     border:2px solid #fff18a;
     outline:2px solid #ffe02e;
     outline-offset:1px;
+    text-shadow:none;
 }
 
 .cell.potential-green {
@@ -245,6 +254,7 @@ button:disabled { opacity:.4; cursor:not-allowed; }
     border:2px solid #75ffb5;
     outline:2px solid #00e676;
     outline-offset:1px;
+    text-shadow:none;
 }
 
 .cell.potential-blue {
@@ -333,6 +343,7 @@ button:disabled { opacity:.4; cursor:not-allowed; }
     color:#172235;
     border-color:white;
     cursor:pointer;
+    text-shadow:none;
 }
 
 .cell.marked:hover {
@@ -370,7 +381,7 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 }
 
 .lock-gap {
-    border-left:2px dashed #8292a8;
+    border-left:2px dashed rgba(255,255,255,.75);
     margin:3px 1px;
 }
 
@@ -403,11 +414,13 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 }
 
 .lock-caption {
-    color:#f3d58a;
+    color:white;
     font-size:10px;
     text-align:center;
     margin-top:3px;
     line-height:1.1;
+    font-weight:800;
+    text-shadow:0 1px 2px #000;
 }
 
 .final-wrap {
@@ -476,13 +489,56 @@ button:disabled { opacity:.4; cursor:not-allowed; }
     margin-top:10px;
 }
 
+/* MOBILE */
+
 @media(max-width:540px) {
-    main { padding:16px 9px; }
-    .panel { padding:12px; }
-    .die { width:47px; height:47px; }
-    .score-row {
-        grid-template-columns:68px repeat(10,34px) 7px 42px 7px 43px;
+    html, body {
+        width:100%;
     }
+
+    body {
+        background:linear-gradient(145deg,#101827 0%,#1a2a40 100%);
+    }
+
+    main {
+        width:100%;
+        max-width:none;
+        min-height:100vh;
+        min-height:100dvh;
+        padding:16px 9px calc(30px + env(safe-area-inset-bottom));
+    }
+
+    .panel {
+        padding:12px;
+        margin:11px 0;
+    }
+
+    h1 { font-size:29px; }
+
+    .die {
+        width:47px;
+        height:47px;
+    }
+
+    .score-row {
+        grid-template-columns:repeat(10,34px) 7px 42px 7px 43px;
+        min-width:520px;
+        padding:6px;
+        gap:4px;
+    }
+
+    .cell, .lock-box {
+        height:40px;
+    }
+
+    .combos { gap:6px; }
+
+    .combo {
+        padding:8px;
+        font-size:13px;
+    }
+
+    .combo strong { font-size:16px; }
 }
 </style>
 </head>
@@ -549,6 +605,66 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 
 </section>
 
+
+<section class="panel">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong>Penalties</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="addPenalty" class="secondary">Add penalty</button>
+            <button id="removePenalty" class="secondary">Remove penalty</button>
+        </div>
+    </div>
+
+    <div class="penalties" id="penalties"></div>
+
+    <p class="muted" style="font-size:12px;margin-bottom:0">
+        Penalties are manual. Each penalty is −5 points.
+    </p>
+
+</section>
+
+<section class="panel">
+    <details>
+        <summary>How to Play</summary>
+
+        <h4>Objective</h4>
+        <p>Score the most points by crossing off numbers in the four colored rows.</p>
+
+        <h4>Taking a Turn</h4>
+        <ol>
+            <li>Roll all six dice: two white dice and one die of each color.</li>
+            <li>Add the two white dice together. All players may cross off that number in any one color row.</li>
+            <li>The active player may also combine one white die with one colored die and cross off the resulting number in that colored row.</li>
+            <li>The active player must cross off at least one number during their turn or take a penalty.</li>
+        </ol>
+
+        <h4>Crossing Off Numbers</h4>
+        <ul>
+            <li>Red and yellow rows go from 2 to 12.</li>
+            <li>Green and blue rows go from 12 to 2.</li>
+            <li>You may only cross off numbers to the right of your most recently crossed-off number.</li>
+            <li>You must have at least five numbers crossed off in a row before crossing off the final number and locking that color.</li>
+            <li>A locked color cannot be used again.</li>
+        </ul>
+
+        <h4>Penalties</h4>
+        <ul>
+            <li>If the active player does not cross off a number, they take one penalty.</li>
+            <li>Each penalty is worth −5 points.</li>
+        </ul>
+
+        <h4>End of the Game</h4>
+        <ul>
+            <li>The game ends when two colors have been locked.</li>
+            <li>The game also ends when any player receives four penalties.</li>
+        </ul>
+
+        <h4>Scoring</h4>
+        <p>Count the points for each color based on the number of crosses, including the lock box as an additional cross. Subtract 5 points for each penalty.</p>
+    </details>
+</section>
+
 <section class="panel">
     <details>
         <summary>Scoring reference</summary>
@@ -586,27 +702,21 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 </section>
 
 <section class="panel">
+    <details>
+        <summary>Game End Conditions</summary>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <strong>Penalties</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="addPenalty" class="secondary">Add penalty</button>
-            <button id="removePenalty" class="secondary">Remove penalty</button>
-        </div>
-    </div>
-
-    <div class="penalties" id="penalties"></div>
-
-    <p class="muted" style="font-size:12px;margin-bottom:0">
-        Penalties are manual. Each penalty is −5 points.
-    </p>
-
+        <ul>
+            <li>When 2 colors are locked.</li>
+            <li>When any player receives 4 penalties.</li>
+        </ul>
+    </details>
 </section>
 
 </main>
 
-<script>
 
+
+<script>
 const colors = ["red","yellow","green","blue"];
 
 const nums = {
@@ -980,8 +1090,7 @@ function drawSheet() {
         `;
 
         return `
-            <div class="score-row">
-                <div class="row-label ${c}">${c.toUpperCase()}</div>
+            <div class="score-row ${c}">
                 ${regular}
                 <div class="lock-gap"></div>
                 ${finalCell}
